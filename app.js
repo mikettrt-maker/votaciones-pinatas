@@ -2,8 +2,6 @@
  * ====================================================================
  * CONFIGURACIÓN DE LAS PIÑATAS Y SISTEMA DE VOTACIÓN
  * ====================================================================
- * Puedes personalizar los nombres, creadores, descripciones y rutas
- * de las fotos de cada una de las 4 piñatas aquí mismo.
  */
 
 const PINATAS_DATA = [
@@ -38,19 +36,24 @@ const PINATAS_DATA = [
 ];
 
 /**
- * CONFIGURACIÓN DE CONEXIÓN:
+ * ====================================================================
+ * CONFIGURACIÓN DE SUPABASE (Votos en la Nube y en Tiempo Real)
+ * ====================================================================
+ * Coloca aquí las credenciales de tu proyecto de Supabase:
+ * - SUPABASE_URL: La encuentras en Project Settings -> API (ej. https://xyz.supabase.co)
+ * - SUPABASE_ANON_KEY: La clave "anon public" en Project Settings -> API
  * 
- * Si deseas que los votos se compartan en TIEMPO REAL entre todos los celulares y
- * computadoras a través de GitHub Pages sin costo:
- * 1. Crea una base de datos gratuita en Firebase Realtime Database (o Supabase / MockAPI / CountAPI).
- * 2. Pega la URL aquí (ej: "https://concurso-pinatas-default-rtdb.firebaseio.com/votos.json").
- * Si dejas FIREBASE_URL vacío (""), el sistema funcionará automáticamente en modo local con LocalStorage.
+ * Si las dejas vacías (""), la aplicación funcionará en modo local con LocalStorage.
  */
 const CONFIG = {
-  FIREBASE_URL: "", // Opcional: URL REST de Firebase para sincronizar entre diferentes dispositivos
+  SUPABASE_URL: "",       // Ej: "https://abcdefghijkl.supabase.co"
+  SUPABASE_ANON_KEY: "",  // Ej: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
   ALLOW_MULTIPLE_VOTES: true, // true = Voto libre ilimitado | false = Solo un voto por dispositivo
-  ADMIN_PIN: "1234" // Clave para reiniciar el conteo de votos en el panel
+  ADMIN_PIN: "1234"       // Clave para reiniciar el conteo en el panel
 };
+
+// Cliente de Supabase (se inicializa si las claves están configuradas)
+let supabaseClient = null;
 
 // Estado en memoria de los votos
 let votes = {
@@ -66,14 +69,24 @@ let votes = {
 
 document.addEventListener("DOMContentLoaded", () => {
   renderPinatasGrid();
+  initSupabase();
   loadVotes();
   setupEventListeners();
-
-  // Si hay URL de Firebase, sincronizar periódicamente cada 4 segundos
-  if (CONFIG.FIREBASE_URL) {
-    setInterval(fetchRemoteVotes, 4000);
-  }
 });
+
+function initSupabase() {
+  if (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY && window.supabase) {
+    try {
+      supabaseClient = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+      console.log("Conectado a Supabase exitosamente.");
+      
+      // Suscripción a cambios en tiempo real
+      subscribeToRealtime();
+    } catch (e) {
+      console.error("Error al inicializar cliente de Supabase:", e);
+    }
+  }
+}
 
 // ====================================================================
 // RENDERIZADO DEL GRID DE TARJETAS
@@ -142,95 +155,113 @@ function renderPinatasGrid() {
 }
 
 // ====================================================================
-// GESTIÓN DE VOTOS (CARGA Y ALMACENAMIENTO)
+// CARGA Y SINCRONIZACIÓN DE VOTOS
 // ====================================================================
 
-function loadVotes() {
-  if (CONFIG.FIREBASE_URL) {
-    fetchRemoteVotes();
-  } else {
-    // Almacenamiento local en navegador
-    const stored = localStorage.getItem("pinata_votes");
-    if (stored) {
-      try {
-        votes = JSON.parse(stored);
-      } catch (e) {
-        console.error("Error parseando votos locales", e);
-      }
-    }
-    updateUI();
-  }
-}
+async function loadVotes() {
+  if (supabaseClient) {
+    try {
+      const { data, error } = await supabaseClient
+        .from('pinata_votes')
+        .select('*');
 
-function saveVotes() {
-  localStorage.setItem("pinata_votes", JSON.stringify(votes));
-  updateUI();
+      if (error) throw error;
 
-  if (CONFIG.FIREBASE_URL) {
-    fetch(CONFIG.FIREBASE_URL, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(votes)
-    }).catch(err => console.error("Error al sincronizar con Firebase:", err));
-  }
-}
-
-async function fetchRemoteVotes() {
-  try {
-    const res = await fetch(CONFIG.FIREBASE_URL);
-    if (res.ok) {
-      const data = await res.json();
-      if (data) {
-        votes = {
-          1: data[1] || 0,
-          2: data[2] || 0,
-          3: data[3] || 0,
-          4: data[4] || 0
-        };
-        localStorage.setItem("pinata_votes", JSON.stringify(votes));
+      if (data && data.length > 0) {
+        data.forEach(item => {
+          votes[item.id] = item.votes || 0;
+        });
         updateUI();
       }
+    } catch (err) {
+      console.error("Error al cargar votos desde Supabase:", err);
+      fallbackLocalLoad();
     }
-  } catch (err) {
-    console.error("No se pudo obtener datos remotos:", err);
+  } else {
+    fallbackLocalLoad();
   }
+}
+
+function fallbackLocalLoad() {
+  const stored = localStorage.getItem("pinata_votes");
+  if (stored) {
+    try {
+      votes = JSON.parse(stored);
+    } catch (e) {
+      console.error("Error parseando votos locales", e);
+    }
+  }
+  updateUI();
+}
+
+function subscribeToRealtime() {
+  if (!supabaseClient) return;
+
+  supabaseClient
+    .channel('pinata_votes_live')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'pinata_votes' },
+      (payload) => {
+        if (payload.new && payload.new.id) {
+          votes[payload.new.id] = payload.new.votes;
+          updateUI();
+        }
+      }
+    )
+    .subscribe();
 }
 
 // ====================================================================
 // EMITIR UN VOTO
 // ====================================================================
 
-function castVote(pinataId) {
-  // Verificación de voto único si se desactivara el voto libre
+async function castVote(pinataId) {
+  // Validación si se limitara a 1 voto por usuario
   if (!CONFIG.ALLOW_MULTIPLE_VOTES) {
     const hasVoted = localStorage.getItem("pinata_has_voted");
     if (hasVoted) {
-      showToast("Ya has emitido tu voto anteriormente.", "info");
+      showToast("Ya has emitido tu voto.", "info");
       return;
     }
   }
 
-  // Incrementar voto
+  // Incrementar en la memoria local primero para feedback instantáneo
   votes[pinataId] = (votes[pinataId] || 0) + 1;
-  saveVotes();
+  updateUI();
 
   if (!CONFIG.ALLOW_MULTIPLE_VOTES) {
     localStorage.setItem("pinata_has_voted", "true");
   }
 
-  // Efecto visual de pulso en la tarjeta
+  // Animación de pulso visual
   const card = document.getElementById(`card-${pinataId}`);
   if (card) {
     card.classList.remove("card-voted-pulse");
-    void card.offsetWidth; // Reiniciar animación
+    void card.offsetWidth;
     card.classList.add("card-voted-pulse");
   }
 
-  // Lanzar explosión de confeti festivo
+  // Lanzar explosión de confeti
   triggerConfetti();
 
   const selectedPinata = PINATAS_DATA.find(p => p.id === pinataId);
   showToast(`¡Tu voto por "${selectedPinata.title}" ha sido registrado! 🎉`);
+
+  // Guardar en la nube (Supabase) o en LocalStorage
+  if (supabaseClient) {
+    try {
+      // Usamos la función RPC segura para evitar colisiones
+      const { error } = await supabaseClient.rpc('vote_for_pinata', { pinata_id: pinataId });
+      if (error) {
+        console.error("Error al registrar voto en Supabase RPC:", error);
+      }
+    } catch (err) {
+      console.error("Error enviando voto a Supabase:", err);
+    }
+  } else {
+    localStorage.setItem("pinata_votes", JSON.stringify(votes));
+  }
 }
 
 // ====================================================================
@@ -240,17 +271,17 @@ function castVote(pinataId) {
 function updateUI() {
   const total = Object.values(votes).reduce((sum, v) => sum + v, 0);
 
-  // Total global en encabezado
+  // Total global
   const totalEl = document.getElementById("totalVotesGlobal");
   if (totalEl) totalEl.textContent = total;
 
-  // Determinar el líder o líderes actuales
+  // Determinar líder
   let maxVotes = 0;
   for (let id in votes) {
     if (votes[id] > maxVotes) maxVotes = votes[id];
   }
 
-  // Actualizar tarjetas individuales
+  // Actualizar tarjetas
   PINATAS_DATA.forEach(p => {
     const count = votes[p.id] || 0;
     const percent = total > 0 ? Math.round((count / total) * 100) : 0;
@@ -265,7 +296,6 @@ function updateUI() {
     if (percentEl) percentEl.textContent = `${percent}%`;
     if (barEl) barEl.style.width = `${percent}%`;
 
-    // Resaltar líder actual si hay votos
     const isLeader = maxVotes > 0 && count === maxVotes;
     if (cardEl) {
       if (isLeader) cardEl.classList.add("leader");
@@ -276,7 +306,7 @@ function updateUI() {
     }
   });
 
-  // Actualizar Podio / Clasificación
+  // Actualizar Podio
   updatePodium(total);
 }
 
@@ -284,7 +314,6 @@ function updatePodium(total) {
   const podiumContainer = document.getElementById("podiumList");
   if (!podiumContainer) return;
 
-  // Ordenar piñatas de mayor a menor votos
   const sorted = [...PINATAS_DATA].sort((a, b) => {
     return (votes[b.id] || 0) - (votes[a.id] || 0);
   });
@@ -325,8 +354,8 @@ function updatePodium(total) {
 function triggerConfetti() {
   if (typeof confetti === "function") {
     confetti({
-      particleCount: 80,
-      spread: 70,
+      particleCount: 85,
+      spread: 75,
       origin: { y: 0.7 },
       colors: ['#e11d48', '#f59e0b', '#0284c7', '#10b981', '#9333ea', '#ec4899']
     });
@@ -377,9 +406,7 @@ function showToast(message, type = "success") {
   const container = document.getElementById("toastContainer");
   const toast = document.createElement("div");
   toast.className = "toast";
-  toast.innerHTML = `
-    <span>${message}</span>
-  `;
+  toast.innerHTML = `<span>${message}</span>`;
 
   container.appendChild(toast);
 
@@ -395,14 +422,26 @@ function showToast(message, type = "success") {
 // FUNCIONES DE ADMINISTRACIÓN
 // ====================================================================
 
-function resetVotes() {
+async function resetVotes() {
   const pin = prompt("Ingresa el PIN de administrador para reiniciar el conteo:");
   if (pin === CONFIG.ADMIN_PIN) {
     if (confirm("¿Estás seguro de que deseas poner el conteo de todos los votos en CERO (0)?")) {
       votes = { 1: 0, 2: 0, 3: 0, 4: 0 };
       localStorage.removeItem("pinata_has_voted");
-      saveVotes();
-      showToast("Se han reiniciado los votos exitosamente.");
+      updateUI();
+
+      if (supabaseClient) {
+        try {
+          const { error } = await supabaseClient.rpc('reset_all_votes');
+          if (error) console.error("Error al reiniciar en Supabase:", error);
+          else showToast("Votos reiniciados en Supabase exitosamente.");
+        } catch (e) {
+          console.error("Error reiniciando en Supabase:", e);
+        }
+      } else {
+        localStorage.removeItem("pinata_votes");
+        showToast("Votos locales reiniciados.");
+      }
     }
   } else if (pin !== null) {
     alert("PIN incorrecto.");
