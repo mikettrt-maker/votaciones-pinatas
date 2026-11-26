@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gran Concurso y Votación de Piñatas 🎉</title>
+  <meta name="description" content="Participa y vota libremente por tu piñata favorita en nuestro concurso anual.">
+  
+  <!-- Fuente tipográfica moderna Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Estilos principales -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Librería ligera de confeti festivo -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
+</head>
+<body>
+
+  <!-- Guirnalda festiva de papel picado -->
+  <div class="bunting-banner" aria-hidden="true">
+    <div class="flag"></div>
+    <div class="flag"></div>
+    <div class="flag"></div>
+    <div class="flag"></div>
+    <div class="flag"></div>
+    <div class="flag"></div>
+    <div class="flag"></div>
+    <div class="flag"></div>
+    <div class="flag"></div>
+    <div class="flag"></div>
+  </div>
+
+  <div class="container">
+    <!-- Encabezado del concurso -->
+    <header class="header">
+      <div class="badge-festive">
+        <span>🎊</span> Concurso Escolar y Familiar <span>🎊</span>
+      </div>
+      <h1>Votación de Piñatas</h1>
+      <p>
+        ¡Observa con atención el talento, colorido y creatividad de cada piñata! Haz clic en cualquier imagen para verla en grande y pulsa el botón para otorgar tu voto libremente.
+      </p>
+
+      <div class="total-votes-box">
+        <span>Total de votos emitidos:</span>
+        <span class="num" id="totalVotesGlobal">0</span>
+      </div>
+    </header>
+
+    <!-- Grid con las 4 tarjetas de Piñatas -->
+    <main>
+      <section class="pinatas-grid" id="pinatasGrid">
+        <!-- Generado dinámicamente desde app.js -->
+      </section>
+
+      <!-- Podio / Tabla de posiciones en vivo -->
+      <section class="results-section">
+        <div class="results-header">
+          <h2>🏆 Podio y Resultados en Vivo</h2>
+          <span style="color: var(--text-muted); font-size: 0.9rem;">Se actualiza automáticamente</span>
+        </div>
+
+        <div class="podium-list" id="podiumList">
+          <!-- Generado dinámicamente desde app.js -->
+        </div>
+
+        <!-- Botones de administración -->
+        <div class="admin-actions">
+          <button class="btn-secondary" onclick="exportResults()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Descargar Resultados (Excel / CSV)
+          </button>
+          <button class="btn-secondary" onclick="resetVotes()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            Reiniciar Votos (Admin)
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="footer">
+      <p>Concurso de Piñatas &copy; 2026. ¡Que gane la mejor piñata!</p>
+    </footer>
+  </div>
+
+  <!-- Modal para ver la foto en tamaño completo -->
+  <div class="modal" id="imageModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()" aria-label="Cerrar">&times;</button>
+      <div class="modal-img-wrapper">
+        <img id="modalImg" src="" alt="Foto ampliada de la piñata">
+      </div>
+      <div class="modal-info">
+        <h3 id="modalTitle" style="font-size: 1.3rem; margin-bottom: 6px;"></h3>
+        <p id="modalDesc" style="color: var(--text-muted); font-size: 0.95rem;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor para notificaciones Toast -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Lógica de la aplicación -->
+  <script src="app.js"></script>
+</body>
+</html>

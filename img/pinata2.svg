@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bgGrad2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#bfdbfe"/>
+    </radialGradient>
+  </defs>
+  <rect width="500" height="500" fill="url(#bgGrad2)" rx="24"/>
+  <!-- Cuerda superior -->
+  <line x1="260" y1="0" x2="260" y2="180" stroke="#78350f" stroke-width="6" stroke-dasharray="8 4"/>
+
+  <!-- Burrito Piñata -->
+  <g transform="translate(30, 20)">
+    <!-- Patas traseras fondo -->
+    <rect x="130" y="270" width="28" height="120" rx="6" fill="#0284c7" />
+    <rect x="130" y="360" width="28" height="30" rx="4" fill="#f59e0b" />
+    <rect x="290" y="270" width="28" height="120" rx="6" fill="#0284c7" />
+    <rect x="290" y="360" width="28" height="30" rx="4" fill="#f59e0b" />
+
+    <!-- Cola -->
+    <path d="M 110 240 Q 60 270 70 330" stroke="#ec4899" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M 110 245 Q 50 280 60 335" stroke="#eab308" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M 110 250 Q 40 290 50 340" stroke="#06b6d4" stroke-width="6" fill="none" stroke-linecap="round"/>
+
+    <!-- Cuerpo con franjas de papel picado -->
+    <rect x="110" y="200" width="220" height="90" rx="16" fill="#e11d48"/>
+    <!-- Franjas -->
+    <rect x="110" y="218" width="220" height="18" fill="#f97316"/>
+    <rect x="110" y="236" width="220" height="18" fill="#eab308"/>
+    <rect x="110" y="254" width="220" height="18" fill="#10b981"/>
+    <rect x="110" y="272" width="220" height="18" fill="#06b6d4"/>
+
+    <!-- Patas delanteras -->
+    <rect x="155" y="270" width="28" height="130" rx="6" fill="#16a34a" />
+    <rect x="155" y="370" width="28" height="30" rx="4" fill="#f43f5e" />
+    <rect x="315" y="270" width="28" height="130" rx="6" fill="#16a34a" />
+    <rect x="315" y="370" width="28" height="30" rx="4" fill="#f43f5e" />
+
+    <!-- Cuello y Cabeza -->
+    <polygon points="270,220 340,140 375,170 310,240" fill="#a855f7"/>
+    <rect x="310" y="100" width="70" height="65" rx="12" fill="#ec4899"/>
+    
+    <!-- Trompa -->
+    <rect x="360" y="125" width="45" height="40" rx="8" fill="#facc15"/>
+    
+    <!-- Orejas -->
+    <polygon points="320,105 315,50 335,100" fill="#06b6d4"/>
+    <polygon points="340,105 345,50 355,100" fill="#84cc16"/>
+    <!-- Flecos orejas -->
+    <circle cx="315" cy="50" r="6" fill="#f43f5e"/>
+    <circle cx="345" cy="50" r="6" fill="#eab308"/>
+
+    <!-- Ojo -->
+    <circle cx="345" cy="125" r="9" fill="#1e293b"/>
+    <circle cx="347" cy="123" r="3" fill="#ffffff"/>
+
+    <!-- Flecos de papel crepé colgando del vientre -->
+    <path d="M 120 290 L 125 310 L 130 290 L 135 310 L 140 290 L 145 310 L 150 290" stroke="#f43f5e" stroke-width="3" fill="none"/>
+    <path d="M 190 290 L 195 310 L 200 290 L 205 310 L 210 290 L 215 310 L 220 290 L 225 310 L 230 290" stroke="#38bdf8" stroke-width="3" fill="none"/>
+    <path d="M 250 290 L 255 310 L 260 290 L 265 310 L 270 290 L 275 310 L 280 290" stroke="#eab308" stroke-width="3" fill="none"/>
+  </g>
+
+  <text x="250" y="475" font-family="'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="bold" fill="#1e3a8a" text-anchor="middle">★ Burrito Festivo ★</text>
+</svg>

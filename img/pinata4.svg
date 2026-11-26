@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bgGrad4" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ecfdf5"/>
+      <stop offset="100%" stop-color="#a7f3d0"/>
+    </radialGradient>
+    <radialGradient id="silverGrad" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </radialGradient>
+    <radialGradient id="goldGrad" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </radialGradient>
+  </defs>
+  <rect width="500" height="500" fill="url(#bgGrad4)" rx="24"/>
+  <!-- Cuerda superior -->
+  <line x1="250" y1="0" x2="250" y2="150" stroke="#78350f" stroke-width="6" stroke-dasharray="8 4"/>
+
+  <!-- Piñata Campana Navideña con Moño y Picos -->
+  <g transform="translate(250, 240)">
+    <!-- Picos laterales brillantes -->
+    <polygon points="0,0 -160,-30 -80,-80" fill="#ef4444"/>
+    <polygon points="0,0 160,-30 80,-80" fill="#059669"/>
+    <polygon points="0,0 -170,50 -90,90" fill="#f59e0b"/>
+    <polygon points="0,0 170,50 90,90" fill="#3b82f6"/>
+    
+    <!-- Borlas en las puntas -->
+    <circle cx="-160" cy="-30" r="12" fill="#facc15"/>
+    <circle cx="160" cy="-30" r="12" fill="#ef4444"/>
+    <circle cx="-170" cy="50" r="12" fill="#38bdf8"/>
+    <circle cx="170" cy="50" r="12" fill="#f43f5e"/>
+
+    <!-- Cuerpo Campana dorada -->
+    <path d="M -40,-90 C -40,-90 40,-90 40,-90 C 50,-40 90,40 100,70 C 100,90 -100,90 -100,70 C -90,40 -50,-40 -40,-90 Z" fill="url(#goldGrad)" filter="drop-shadow(0 10px 15px rgba(0,0,0,0.2))"/>
+
+    <!-- Reborde inferior de la campana con papel crepé rizado -->
+    <ellipse cx="0" cy="72" rx="100" ry="24" fill="#ca8a04"/>
+    <ellipse cx="0" cy="70" rx="92" ry="18" fill="#fef08a"/>
+    <ellipse cx="0" cy="74" rx="30" ry="12" fill="#854d0e"/>
+
+    <!-- Bagajo / Péndulo colgante -->
+    <circle cx="0" cy="85" r="18" fill="#dc2626"/>
+
+    <!-- Tiras largas de papel crepé colgando de la base -->
+    <path d="M -60,80 Q -70,140 -60,190" stroke="#ef4444" stroke-width="6" fill="none"/>
+    <path d="M -30,85 Q -20,150 -35,195" stroke="#10b981" stroke-width="6" fill="none"/>
+    <path d="M 0,95 Q 5,160 0,205" stroke="#fbbf24" stroke-width="7" fill="none"/>
+    <path d="M 30,85 Q 40,150 25,195" stroke="#0ea5e9" stroke-width="6" fill="none"/>
+    <path d="M 60,80 Q 50,140 65,190" stroke="#ec4899" stroke-width="6" fill="none"/>
+
+    <!-- Gran moño festivo arriba -->
+    <path d="M -40,-90 C -90,-120 -90,-60 -40,-85 Z" fill="#ef4444"/>
+    <path d="M 40,-90 C 90,-120 90,-60 40,-85 Z" fill="#ef4444"/>
+    <circle cx="0" cy="-88" r="16" fill="#b91c1c"/>
+  </g>
+
+  <text x="250" y="475" font-family="'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="bold" fill="#065f46" text-anchor="middle">★ Campana de Gala ★</text>
+</svg>
