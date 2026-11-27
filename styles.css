@@ -343,6 +343,42 @@ body {
   transform: scale(0.97);
 }
 
+.btn-vote:disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-vote.voted-btn {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.pinata-card.my-vote {
+  border-color: #10b981;
+  box-shadow: 0 8px 25px rgba(16, 185, 129, 0.2);
+}
+
+.my-vote-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: #10b981;
+  color: #ffffff;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  z-index: 2;
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35);
+}
+
 .btn-vote svg {
   transition: transform 0.2s ease;
 }
