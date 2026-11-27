@@ -7,30 +7,30 @@
 const PINATAS_DATA = [
   {
     id: 1,
-    title: "Piñata #1: Estrella de Picos",
-    author: "Diseño Tradicional Mexicano",
-    description: "Colorida estrella artesanal con 7 picos tradicionales, hecha con capas de papel crepé brillante y papel picado.",
+    title: "Piñata de Preescolar",
+    author: "Nivel Preescolar",
+    description: "Creatividad, alegría y entusiasmo de los más pequeños en esta hermosa piñata navideña inspirada en Ralph el demoledor.",
     image: "img/pinata1.svg"
   },
   {
     id: 2,
-    title: "Piñata #2: Burrito Festivo",
-    author: "Creatividad y Alegría",
-    description: "Simpático burrito multicolor decorado al estilo clásico de fiesta, con orejitas vivas y cola de flecos largos.",
+    title: "Piñata de Primaria",
+    author: "Nivel Primaria",
+    description: "Gran trabajo en equipo, colorido y espíritu navideño plasmado por los alumnos de primaria.",
     image: "img/pinata2.svg"
   },
   {
     id: 3,
-    title: "Piñata #3: Flor de Primavera",
-    author: "Inspiración Floral",
-    description: "Hermoso diseño radial en forma de flor y sol festivo, combinando tonos rosas, violetas, amarillos y turquesa.",
+    title: "Piñata de Secundaria",
+    author: "Nivel Secundaria",
+    description: "Diseño detallado, destreza artística e ingenio festivo representativo del nivel secundaria.",
     image: "img/pinata3.svg"
   },
   {
     id: 4,
-    title: "Piñata #4: Campana de Gala",
-    author: "Elegancia y Tradición",
-    description: "Campana dorada resplandeciente con detalles en rojo carmesí, verde esmeralda y borlas artesanales colgantes.",
+    title: "Piñata de Preparatoria",
+    author: "Nivel Preparatoria",
+    description: "Elegancia, gran técnica y dedicación demostrada por los estudiantes de preparatoria.",
     image: "img/pinata4.svg"
   }
 ];
