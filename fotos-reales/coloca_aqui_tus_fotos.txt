@@ -1,0 +1,9 @@
+¡Aquí puedes colocar tus 4 fotografías reales de las piñatas!
+
+Nombres sugeridos para tus fotos:
+- pinata1.jpg (o .png)
+- pinata2.jpg (o .png)
+- pinata3.jpg (o .png)
+- pinata4.jpg (o .png)
+
+Una vez que las copies a esta carpeta, avísame o actualiza las rutas en app.js y las subiremos a GitHub.
