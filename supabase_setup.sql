@@ -69,8 +69,8 @@ $$ language plpgsql security definer;
 create or replace function public.reset_all_votes()
 returns void as $$
 begin
-  update public.pinata_votes set votes = 0;
-  truncate table public.pinata_voters;
+  update public.pinata_votes set votes = 0 where id > 0;
+  delete from public.pinata_voters where true;
 end;
 $$ language plpgsql security definer;
 

@@ -41,8 +41,8 @@ const PINATAS_DATA = [
  * ====================================================================
  */
 const CONFIG = {
-  SUPABASE_URL: "",       // Pega aquí tu Project URL de Supabase
-  SUPABASE_ANON_KEY: "",  // Pega aquí tu anon public key de Supabase
+  SUPABASE_URL: "https://ctupldpsqwsoelwmdnyz.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_8QeR1Hdn1P1tC9zAD2EIRA_FVndZuVy",
   ALLOW_MULTIPLE_VOTES: false, // FALSE = Bloquea para que solo se pueda votar 1 VEZ por dispositivo
   ADMIN_PIN: "1234"       // Clave para reiniciar el conteo en el panel
 };
