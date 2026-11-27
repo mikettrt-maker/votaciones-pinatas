@@ -99,6 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initCountdown();
   applyVotingLockUI();
   setupEventListeners();
+  initSnowfall();
 });
 
 // ====================================================================
@@ -548,6 +549,75 @@ function showToast(message, type = "success") {
     toast.style.transition = "all 0.3s ease";
     setTimeout(() => toast.remove(), 300);
   }, 3500);
+}
+
+// ====================================================================
+// EFECTO DE COPOS DE NIEVE CAYENDO (SNOWFALL)
+// ====================================================================
+
+function initSnowfall() {
+  const canvas = document.getElementById("snowCanvas");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+  let width = (canvas.width = window.innerWidth);
+  let height = (canvas.height = window.innerHeight);
+
+  window.addEventListener("resize", () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  });
+
+  // Cantidad de copos (optimizado para no consumir recursos)
+  const isMobile = window.innerWidth < 768;
+  const flakeCount = isMobile ? 30 : 60;
+  const flakes = [];
+
+  for (let i = 0; i < flakeCount; i++) {
+    flakes.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: Math.random() * 2.8 + 1.2,
+      density: Math.random() * flakeCount,
+      speed: Math.random() * 0.9 + 0.4,
+      wind: Math.random() * 0.4 - 0.2,
+      opacity: Math.random() * 0.55 + 0.35,
+      step: Math.random() * 100
+    });
+  }
+
+  function renderSnow() {
+    ctx.clearRect(0, 0, width, height);
+
+    for (let i = 0; i < flakeCount; i++) {
+      const f = flakes[i];
+
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2, false);
+      ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+      ctx.fill();
+
+      // Movimiento vertical y oscilación horizontal sutil
+      f.step += 0.01;
+      f.y += f.speed;
+      f.x += Math.sin(f.step) * 0.6 + f.wind;
+
+      // Reaparecer arriba al salir del borde inferior o lateral
+      if (f.y > height + 5) {
+        f.y = -10;
+        f.x = Math.random() * width;
+      }
+      if (f.x > width + 10) {
+        f.x = -5;
+      } else if (f.x < -10) {
+        f.x = width + 5;
+      }
+    }
+
+    requestAnimationFrame(renderSnow);
+  }
+
+  renderSnow();
 }
 
 // ====================================================================
