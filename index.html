@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gran Concurso y Votación de Piñatas 🎉</title>
-  <meta name="description" content="Participa y vota libremente por tu piñata favorita en nuestro concurso anual.">
+  <title>Gran Concurso de Piñatas Navideñas "Una navidad con Ralph el demoledor" | Primaria Emilio Durkheim</title>
+  <meta name="description" content="Participa y vota por tu piñata navideña favorita en el concurso escolar de la Primaria Emilio Durkheim.">
   
   <!-- Fuente tipográfica moderna Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,12 +40,41 @@
     <!-- Encabezado del concurso -->
     <header class="header">
       <div class="badge-festive">
-        <span>🎊</span> Concurso Escolar y Familiar <span>🎊</span>
+        <span>🎄</span> Primaria Emilio Durkheim <span>🎄</span>
       </div>
-      <h1>Votación de Piñatas</h1>
+      <h1>Gran Concurso de Piñatas Navideñas</h1>
+      <div class="school-subtitle">"Una navidad con Ralph el demoledor"</div>
       <p>
-        ¡Observa con atención el talento, colorido y creatividad de cada piñata! Haz clic en cualquier imagen para verla en grande y pulsa el botón para otorgar tu voto libremente.
+        ¡Observa con atención el talento, colorido y creatividad de cada piñata! Haz clic en cualquier imagen para verla en grande y apoya a tu favorita con tu voto.
       </p>
+
+      <!-- Temporizador de cuenta regresiva -->
+      <div class="countdown-container" id="countdownContainer">
+        <div class="countdown-title">
+          <span>⏳</span> Tiempo restante para votar (Cierre: 17 de Dic, 9:30 AM)
+        </div>
+        <div class="countdown-grid" id="countdownGrid">
+          <div class="countdown-item">
+            <div class="countdown-num" id="cdDays">00</div>
+            <div class="countdown-label">Días</div>
+          </div>
+          <div class="countdown-item">
+            <div class="countdown-num" id="cdHours">00</div>
+            <div class="countdown-label">Horas</div>
+          </div>
+          <div class="countdown-item">
+            <div class="countdown-num" id="cdMinutes">00</div>
+            <div class="countdown-label">Min</div>
+          </div>
+          <div class="countdown-item">
+            <div class="countdown-num" id="cdSeconds">00</div>
+            <div class="countdown-label">Seg</div>
+          </div>
+        </div>
+        <div class="countdown-closed-banner" id="countdownClosedBanner">
+          🛑 ¡La votación ha concluido oficialmente! Gracias por participar.
+        </div>
+      </div>
 
       <div class="total-votes-box">
         <span>Total de votos emitidos:</span>
@@ -93,7 +122,7 @@
 
     <!-- Pie de página -->
     <footer class="footer">
-      <p>Concurso de Piñatas &copy; 2026. ¡Que gane la mejor piñata!</p>
+      <p>Gran Concurso de Piñatas Navideñas &copy; 2026. Primaria Emilio Durkheim.<br><em>"Una navidad con Ralph el demoledor"</em></p>
     </footer>
   </div>
 

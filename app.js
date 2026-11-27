@@ -44,8 +44,12 @@ const CONFIG = {
   SUPABASE_URL: "https://ctupldpsqwsoelwmdnyz.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_8QeR1Hdn1P1tC9zAD2EIRA_FVndZuVy",
   ALLOW_MULTIPLE_VOTES: false, // FALSE = Bloquea para que solo se pueda votar 1 VEZ por dispositivo
-  ADMIN_PIN: "1234"       // Clave para reiniciar el conteo en el panel
+  ADMIN_PIN: "1234",      // Clave para reiniciar el conteo en el panel
+  CLOSING_DATE: new Date("2026-12-17T09:30:00") // Cierre oficial: 17 de diciembre, 9:30 AM
 };
+
+// Variable para saber si la votación ya concluyó
+let isVotingClosed = false;
 
 // Cliente de Supabase
 let supabaseClient = null;
@@ -80,9 +84,54 @@ document.addEventListener("DOMContentLoaded", () => {
   renderPinatasGrid();
   initSupabase();
   loadVotes();
+  initCountdown();
   applyVotingLockUI();
   setupEventListeners();
 });
+
+// ====================================================================
+// TEMPORIZADOR DE CUENTA REGRESIVA (Cierre: 17 Dic 9:30 AM)
+// ====================================================================
+
+function initCountdown() {
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+}
+
+function updateCountdown() {
+  const now = new Date();
+  const diff = CONFIG.CLOSING_DATE - now;
+
+  const gridEl = document.getElementById("countdownGrid");
+  const bannerEl = document.getElementById("countdownClosedBanner");
+
+  if (diff <= 0) {
+    isVotingClosed = true;
+    if (gridEl) gridEl.style.display = "none";
+    if (bannerEl) bannerEl.style.display = "block";
+    applyVotingLockUI();
+    return;
+  }
+
+  isVotingClosed = false;
+  if (gridEl) gridEl.style.display = "grid";
+  if (bannerEl) bannerEl.style.display = "none";
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const minutes = Math.floor((diff / (1000 * 60)) % 60);
+  const seconds = Math.floor((diff / 1000) % 60);
+
+  const elDays = document.getElementById("cdDays");
+  const elHours = document.getElementById("cdHours");
+  const elMin = document.getElementById("cdMinutes");
+  const elSec = document.getElementById("cdSeconds");
+
+  if (elDays) elDays.textContent = String(days).padStart(2, "0");
+  if (elHours) elHours.textContent = String(hours).padStart(2, "0");
+  if (elMin) elMin.textContent = String(minutes).padStart(2, "0");
+  if (elSec) elSec.textContent = String(seconds).padStart(2, "0");
+}
 
 function initSupabase() {
   if (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY && window.supabase) {
@@ -167,10 +216,21 @@ function renderPinatasGrid() {
 }
 
 // ====================================================================
-// BLOQUEO VISUAL POR DISPOSITIVO
+// BLOQUEO VISUAL POR DISPOSITIVO Y CIERRE DE VOTACIÓN
 // ====================================================================
 
 function applyVotingLockUI() {
+  if (isVotingClosed) {
+    PINATAS_DATA.forEach(p => {
+      const btn = document.getElementById(`btnVote-${p.id}`);
+      if (btn) {
+        btn.disabled = true;
+        btn.querySelector(".btn-text").textContent = "Votación Concluida";
+      }
+    });
+    return;
+  }
+
   if (CONFIG.ALLOW_MULTIPLE_VOTES) return;
 
   const votedPinataId = localStorage.getItem("pinata_voted_id");
@@ -258,6 +318,13 @@ function subscribeToRealtime() {
 // ====================================================================
 
 async function castVote(pinataId) {
+  // Comprobar si el periodo de votación concluyó
+  if (isVotingClosed || new Date() >= CONFIG.CLOSING_DATE) {
+    showToast("El periodo de votación ha concluido oficialmente.", "info");
+    applyVotingLockUI();
+    return;
+  }
+
   // Comprobar si este dispositivo ya votó
   if (!CONFIG.ALLOW_MULTIPLE_VOTES) {
     const hasVoted = localStorage.getItem("pinata_voted_id");
