@@ -40,12 +40,24 @@ const PINATAS_DATA = [
  * CONFIGURACIÓN DE SUPABASE Y BLOQUEO DE DISPOSITIVO
  * ====================================================================
  */
+function getClosingDate() {
+  const now = new Date();
+  // 17 de Diciembre a las 9:30:00 (mes 11 = Diciembre en JS)
+  let target = new Date(now.getFullYear(), 11, 17, 9, 30, 0);
+  
+  // Si la fecha ya pasó este año, toma el próximo año por seguridad
+  if (target - now < -86400000 * 30) {
+    target = new Date(now.getFullYear() + 1, 11, 17, 9, 30, 0);
+  }
+  return target;
+}
+
 const CONFIG = {
   SUPABASE_URL: "https://ctupldpsqwsoelwmdnyz.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_8QeR1Hdn1P1tC9zAD2EIRA_FVndZuVy",
   ALLOW_MULTIPLE_VOTES: false, // FALSE = Bloquea para que solo se pueda votar 1 VEZ por dispositivo
   ADMIN_PIN: "1234",      // Clave para reiniciar el conteo en el panel
-  CLOSING_DATE: new Date("2026-12-17T09:30:00") // Cierre oficial: 17 de diciembre, 9:30 AM
+  CLOSING_DATE: getClosingDate() // Cierre oficial: 17 de diciembre, 9:30 AM
 };
 
 // Variable para saber si la votación ya concluyó
@@ -100,7 +112,8 @@ function initCountdown() {
 
 function updateCountdown() {
   const now = new Date();
-  const diff = CONFIG.CLOSING_DATE - now;
+  const closing = CONFIG.CLOSING_DATE || getClosingDate();
+  const diff = closing - now;
 
   const gridEl = document.getElementById("countdownGrid");
   const bannerEl = document.getElementById("countdownClosedBanner");

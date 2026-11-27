@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <!-- Estilos principales -->
-  <link rel="stylesheet" href="styles.css">
+  <!-- Estilos principales (con versionado para evitar cache) -->
+  <link rel="stylesheet" href="styles.css?v=2.1">
 
   <!-- Librería ligera de confeti festivo -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
@@ -49,29 +49,29 @@
       </p>
 
       <!-- Temporizador de cuenta regresiva -->
-      <div class="countdown-container" id="countdownContainer">
-        <div class="countdown-title">
+      <div class="countdown-container" id="countdownContainer" style="max-width: 500px; margin: 18px auto 14px; background: #ffffff; padding: 14px 18px; border-radius: 18px; border: 2px solid #fed7aa; box-shadow: 0 4px 12px rgba(225,29,72,0.08);">
+        <div class="countdown-title" style="font-size: 0.88rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #c2410c; margin-bottom: 10px;">
           <span>⏳</span> Tiempo restante para votar (Cierre: 17 de Dic, 9:30 AM)
         </div>
-        <div class="countdown-grid" id="countdownGrid">
-          <div class="countdown-item">
-            <div class="countdown-num" id="cdDays">00</div>
-            <div class="countdown-label">Días</div>
+        <div class="countdown-grid" id="countdownGrid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+          <div class="countdown-item" style="background: #fff7ed; border: 1px solid #ffedd5; border-radius: 10px; padding: 8px 4px; text-align: center;">
+            <div class="countdown-num" id="cdDays" style="font-size: 1.6rem; font-weight: 900; color: #be123c; line-height: 1;">--</div>
+            <div class="countdown-label" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: #78350f; margin-top: 3px;">Días</div>
           </div>
-          <div class="countdown-item">
-            <div class="countdown-num" id="cdHours">00</div>
-            <div class="countdown-label">Horas</div>
+          <div class="countdown-item" style="background: #fff7ed; border: 1px solid #ffedd5; border-radius: 10px; padding: 8px 4px; text-align: center;">
+            <div class="countdown-num" id="cdHours" style="font-size: 1.6rem; font-weight: 900; color: #be123c; line-height: 1;">--</div>
+            <div class="countdown-label" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: #78350f; margin-top: 3px;">Horas</div>
           </div>
-          <div class="countdown-item">
-            <div class="countdown-num" id="cdMinutes">00</div>
-            <div class="countdown-label">Min</div>
+          <div class="countdown-item" style="background: #fff7ed; border: 1px solid #ffedd5; border-radius: 10px; padding: 8px 4px; text-align: center;">
+            <div class="countdown-num" id="cdMinutes" style="font-size: 1.6rem; font-weight: 900; color: #be123c; line-height: 1;">--</div>
+            <div class="countdown-label" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: #78350f; margin-top: 3px;">Min</div>
           </div>
-          <div class="countdown-item">
-            <div class="countdown-num" id="cdSeconds">00</div>
-            <div class="countdown-label">Seg</div>
+          <div class="countdown-item" style="background: #fff7ed; border: 1px solid #ffedd5; border-radius: 10px; padding: 8px 4px; text-align: center;">
+            <div class="countdown-num" id="cdSeconds" style="font-size: 1.6rem; font-weight: 900; color: #be123c; line-height: 1;">--</div>
+            <div class="countdown-label" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: #78350f; margin-top: 3px;">Seg</div>
           </div>
         </div>
-        <div class="countdown-closed-banner" id="countdownClosedBanner">
+        <div class="countdown-closed-banner" id="countdownClosedBanner" style="display: none; background: #fef2f2; border: 2px solid #f87171; color: #991b1b; padding: 12px; border-radius: 12px; font-weight: 800; text-align: center;">
           🛑 ¡La votación ha concluido oficialmente! Gracias por participar.
         </div>
       </div>
@@ -143,7 +143,7 @@
   <!-- Contenedor para notificaciones Toast -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <!-- Lógica de la aplicación -->
-  <script src="app.js"></script>
+  <!-- Lógica de la aplicación (con versionado anti-cache) -->
+  <script src="app.js?v=2.1"></script>
 </body>
 </html>
