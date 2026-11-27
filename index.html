@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gran Concurso de Piñatas Navideñas "Una navidad con Ralph el demoledor" | Primaria Emilio Durkheim</title>
-  <meta name="description" content="Participa y vota por tu piñata navideña favorita en el concurso escolar de la Primaria Emilio Durkheim.">
+  <title>Concurso de Piñatas Navideñas | Primaria Emilio Durkheim</title>
+  <meta name="description" content="Concurso de piñatas navideñas 'Una navidad con Ralph el demoledor' - Primaria Emilio Durkheim.">
   
   <!-- Fuente tipográfica moderna Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <!-- Estilos principales (con versionado para evitar cache) -->
-  <link rel="stylesheet" href="styles.css?v=2.4">
+  <!-- Estilos principales (con versionado anti-cache) -->
+  <link rel="stylesheet" href="styles.css?v=3.0">
 
   <!-- Librería ligera de confeti festivo -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
@@ -22,62 +22,58 @@
 </head>
 <body>
 
-  <!-- Guirnalda festiva de papel picado -->
-  <div class="bunting-banner" aria-hidden="true">
-    <div class="flag"></div>
-    <div class="flag"></div>
-    <div class="flag"></div>
-    <div class="flag"></div>
-    <div class="flag"></div>
-    <div class="flag"></div>
-    <div class="flag"></div>
-    <div class="flag"></div>
-    <div class="flag"></div>
-    <div class="flag"></div>
-  </div>
+  <!-- Barra superior de acento institucional -->
+  <div class="top-accent-bar" aria-hidden="true"></div>
 
   <div class="container">
     <!-- Encabezado del concurso -->
     <header class="header">
-      <div class="badge-festive">
-        <span>🎄</span> Primaria Emilio Durkheim <span>🎄</span>
+      <div class="school-tag">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+        </svg>
+        <span>Primaria Emilio Durkheim</span>
       </div>
-      <h1>Gran Concurso de Piñatas Navideñas</h1>
-      <div class="school-subtitle">"Una navidad con Ralph el demoledor"</div>
+      <h1>Concurso de Piñatas Navideñas</h1>
+      <div class="theme-subtitle">"Una navidad con Ralph el demoledor"</div>
       <p>
-        ¡Observa con atención el talento, colorido y creatividad de cada piñata! Haz clic en cualquier imagen para verla en grande y apoya a tu favorita con tu voto.
+        Aprecia el talento y trabajo artístico de cada nivel educativo. Haz clic en cualquier imagen para ver los detalles y registra tu voto.
       </p>
 
-      <!-- Temporizador de cuenta regresiva -->
-      <div class="countdown-container" id="countdownContainer" style="max-width: 500px; margin: 18px auto 14px; background: #ffffff; padding: 14px 18px; border-radius: 18px; border: 2px solid #fed7aa; box-shadow: 0 4px 12px rgba(225,29,72,0.08);">
-        <div class="countdown-title" style="font-size: 0.88rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #c2410c; margin-bottom: 10px;">
-          <span>⏳</span> Tiempo restante para votar (Cierre: 17 de Dic, 9:30 AM)
+      <!-- Temporizador de cuenta regresiva estilizado -->
+      <div class="countdown-container" id="countdownContainer">
+        <div class="countdown-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>Cierre de votaciones: 17 de Diciembre (9:30 AM)</span>
         </div>
-        <div class="countdown-grid" id="countdownGrid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
-          <div class="countdown-item" style="background: #fff7ed; border: 1px solid #ffedd5; border-radius: 10px; padding: 8px 4px; text-align: center;">
-            <div class="countdown-num" id="cdDays" style="font-size: 1.6rem; font-weight: 900; color: #be123c; line-height: 1;">--</div>
-            <div class="countdown-label" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: #78350f; margin-top: 3px;">Días</div>
+        <div class="countdown-grid" id="countdownGrid">
+          <div class="countdown-item">
+            <div class="countdown-num" id="cdDays">--</div>
+            <div class="countdown-label">Días</div>
           </div>
-          <div class="countdown-item" style="background: #fff7ed; border: 1px solid #ffedd5; border-radius: 10px; padding: 8px 4px; text-align: center;">
-            <div class="countdown-num" id="cdHours" style="font-size: 1.6rem; font-weight: 900; color: #be123c; line-height: 1;">--</div>
-            <div class="countdown-label" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: #78350f; margin-top: 3px;">Horas</div>
+          <div class="countdown-item">
+            <div class="countdown-num" id="cdHours">--</div>
+            <div class="countdown-label">Horas</div>
           </div>
-          <div class="countdown-item" style="background: #fff7ed; border: 1px solid #ffedd5; border-radius: 10px; padding: 8px 4px; text-align: center;">
-            <div class="countdown-num" id="cdMinutes" style="font-size: 1.6rem; font-weight: 900; color: #be123c; line-height: 1;">--</div>
-            <div class="countdown-label" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: #78350f; margin-top: 3px;">Min</div>
+          <div class="countdown-item">
+            <div class="countdown-num" id="cdMinutes">--</div>
+            <div class="countdown-label">Min</div>
           </div>
-          <div class="countdown-item" style="background: #fff7ed; border: 1px solid #ffedd5; border-radius: 10px; padding: 8px 4px; text-align: center;">
-            <div class="countdown-num" id="cdSeconds" style="font-size: 1.6rem; font-weight: 900; color: #be123c; line-height: 1;">--</div>
-            <div class="countdown-label" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: #78350f; margin-top: 3px;">Seg</div>
+          <div class="countdown-item">
+            <div class="countdown-num" id="cdSeconds">--</div>
+            <div class="countdown-label">Seg</div>
           </div>
         </div>
-        <div class="countdown-closed-banner" id="countdownClosedBanner" style="display: none; background: #fef2f2; border: 2px solid #f87171; color: #991b1b; padding: 12px; border-radius: 12px; font-weight: 800; text-align: center;">
-          🛑 ¡La votación ha concluido oficialmente! Gracias por participar.
+        <div class="countdown-closed-banner" id="countdownClosedBanner">
+          El periodo de votación ha concluido oficialmente.
         </div>
       </div>
 
       <div class="total-votes-box">
-        <span>Total de votos emitidos:</span>
+        <span>Total de votos registrados:</span>
         <span class="num" id="totalVotesGlobal">0</span>
       </div>
     </header>
@@ -88,11 +84,21 @@
         <!-- Generado dinámicamente desde app.js -->
       </section>
 
-      <!-- Podio / Tabla de posiciones en vivo -->
+      <!-- Tabla de posiciones en vivo -->
       <section class="results-section">
         <div class="results-header">
-          <h2>🏆 Podio y Resultados en Vivo</h2>
-          <span style="color: var(--text-muted); font-size: 0.9rem;">Se actualiza automáticamente</span>
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+              <path d="M4 22h16"></path>
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+            Posiciones en Tiempo Real
+          </h2>
+          <span style="color: var(--slate-500); font-size: 0.85rem; font-weight: 500;">Actualización automática</span>
         </div>
 
         <div class="podium-list" id="podiumList">
@@ -103,7 +109,7 @@
 
     <!-- Pie de página -->
     <footer class="footer">
-      <p>Gran Concurso de Piñatas Navideñas &copy; 2026. Primaria Emilio Durkheim.<br><em>"Una navidad con Ralph el demoledor"</em></p>
+      <p>Primaria Emilio Durkheim &bull; Concurso Navideño 2026</p>
     </footer>
   </div>
 
@@ -112,11 +118,11 @@
     <div class="modal-content">
       <button class="modal-close" onclick="closeModal()" aria-label="Cerrar">&times;</button>
       <div class="modal-img-wrapper">
-        <img id="modalImg" src="" alt="Foto ampliada de la piñata">
+        <img id="modalImg" src="" alt="Fotografía de la piñata">
       </div>
       <div class="modal-info">
-        <h3 id="modalTitle" style="font-size: 1.3rem; margin-bottom: 6px;"></h3>
-        <p id="modalDesc" style="color: var(--text-muted); font-size: 0.95rem;"></p>
+        <h3 id="modalTitle" style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin-bottom: 6px;"></h3>
+        <p id="modalDesc" style="color: #64748b; font-size: 0.95rem; line-height: 1.5;"></p>
       </div>
     </div>
   </div>
@@ -125,6 +131,6 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Lógica de la aplicación (con versionado anti-cache) -->
-  <script src="app.js?v=2.4"></script>
+  <script src="app.js?v=3.0"></script>
 </body>
 </html>

@@ -173,36 +173,36 @@ function renderPinatasGrid() {
 
     card.innerHTML = `
       <div class="leader-badge" id="badge-${pinata.id}" style="display: none;">
-        👑 En Primer Lugar
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        Líder actual
       </div>
 
       <div class="my-vote-badge" id="myVoteBadge-${pinata.id}" style="display: none;">
-        ✓ Tu Voto
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        Tu voto
       </div>
 
       <div class="card-media" onclick="openModal(${pinata.id})">
         <img src="${pinata.image}" alt="${pinata.title}" loading="lazy" id="img-${pinata.id}">
         <div class="zoom-overlay">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             <line x1="11" y1="8" x2="11" y2="14"></line>
             <line x1="8" y1="11" x2="14" y2="11"></line>
           </svg>
-          Ampliar
+          Ver detalle
         </div>
       </div>
 
       <div class="card-body">
-        <div class="card-number">Opción #${pinata.id}</div>
+        <div class="card-number">Nivel 0${pinata.id}</div>
         <h2 class="card-title">${pinata.title}</h2>
-        <div class="card-author">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
-          ${pinata.author}
-        </div>
+        <div class="card-author">${pinata.author}</div>
         <p class="card-description">${pinata.description}</p>
 
         <div class="vote-progress-wrapper">
@@ -216,10 +216,10 @@ function renderPinatasGrid() {
         </div>
 
         <button class="btn-vote" id="btnVote-${pinata.id}" onclick="castVote(${pinata.id})">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
-          <span class="btn-text">¡Votar por esta Piñata!</span>
+          <span class="btn-text">Votar por esta piñata</span>
         </button>
       </div>
     `;
@@ -258,7 +258,7 @@ function applyVotingLockUI() {
       btn.disabled = true;
       if (p.id == votedPinataId) {
         btn.classList.add("voted-btn");
-        btn.querySelector(".btn-text").textContent = "✓ Ya votaste por esta piñata";
+        btn.querySelector(".btn-text").textContent = "Tu voto registrado";
         if (card) card.classList.add("my-vote");
         if (myBadge) myBadge.style.display = "flex";
       } else {
@@ -397,7 +397,7 @@ async function castVote(pinataId) {
   triggerConfetti();
 
   const selectedPinata = PINATAS_DATA.find(p => p.id === pinataId);
-  showToast(`¡Tu voto por "${selectedPinata.title}" ha sido registrado con éxito! 🎉`);
+  showToast(`Su voto por "${selectedPinata.title}" ha sido registrado correctamente.`);
 }
 
 // ====================================================================
@@ -460,10 +460,10 @@ function updatePodium(total) {
     const item = document.createElement("div");
     item.className = "podium-item";
 
-    const medals = ["🥇", "🥈", "🥉", "4°"];
+    const rankLabels = ["01", "02", "03", "04"];
 
     item.innerHTML = `
-      <div class="podium-rank rank-${rank}">${medals[index]}</div>
+      <div class="podium-rank rank-${rank}">${rankLabels[index]}</div>
       <div class="podium-info">
         <div class="podium-title">${pinata.title}</div>
         <div class="podium-track">
