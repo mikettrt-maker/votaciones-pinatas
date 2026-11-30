@@ -197,47 +197,98 @@
   </div>
 
   <script>
-    // Reproducción en bucle con fundido suave (Fade out -> Fade in)
+    // ====================================================================
+    // BUCLE CON FUNDIDO DE AUDIO Y VIDEO (Fade In & Fade Out continuo)
+    // ====================================================================
     const video = document.getElementById("videoPlayer");
     const soundBtn = document.getElementById("soundBtn");
     const soundLabel = document.getElementById("soundLabel");
 
+    const FADE_OUT_TIME = 1.8; // 1.8 segundos de bajada suave de música
+    const FADE_IN_TIME = 1.2;  // 1.2 segundos de subida suave de música
+    const targetMaxVolume = 1.0;
+
     if (video) {
       video.muted = true;
-      video.play().catch(() => {
-        console.log("Esperando interacción de usuario para autoplay.");
-      });
+      video.volume = targetMaxVolume;
 
-      // Transición cinematográfica sutil para el bucle
-      const FADE_DURATION = 0.55; // segundos antes del final
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          console.log("Autoplay esperando interacción de usuario.");
+        });
+      }
 
-      video.addEventListener("timeupdate", () => {
-        if (!video.duration) return;
-        const timeLeft = video.duration - video.currentTime;
+      // Animación continua de fundido de sonido y video a 60 FPS
+      function monitorFades() {
+        if (video.duration) {
+          const timeLeft = video.duration - video.currentTime;
 
-        // Si faltan menos de 0.55s para terminar, desvanecer a negro suavemente
-        if (timeLeft <= FADE_DURATION && !video.classList.contains("fade-out")) {
-          video.classList.add("fade-out");
+          // 1. FUNDIDO DE SALIDA (Fade Out de Audio y Video al final)
+          if (timeLeft <= FADE_OUT_TIME) {
+            // Desvanecimiento suave del volumen de audio
+            if (!video.muted) {
+              const audioRatio = Math.max(0, timeLeft / FADE_OUT_TIME);
+              video.volume = audioRatio * targetMaxVolume;
+            }
+            // Desvanecimiento visual en los últimos 0.7 segundos
+            if (timeLeft <= 0.7 && !video.classList.contains("fade-out")) {
+              video.classList.add("fade-out");
+            }
+          } 
+          // 2. FUNDIDO DE ENTRADA (Fade In de Audio y Video al comenzar)
+          else if (video.currentTime <= FADE_IN_TIME) {
+            if (!video.muted) {
+              const audioRatio = Math.min(1, Math.max(0.05, video.currentTime / FADE_IN_TIME));
+              video.volume = audioRatio * targetMaxVolume;
+            }
+            if (video.classList.contains("fade-out")) {
+              video.classList.remove("fade-out");
+            }
+          } 
+          // 3. REPRODUCCIÓN NORMAL (Cuerpo del video)
+          else {
+            if (!video.muted && video.volume !== targetMaxVolume) {
+              video.volume = targetMaxVolume;
+            }
+            if (video.classList.contains("fade-out")) {
+              video.classList.remove("fade-out");
+            }
+          }
         }
-        
-        // Al comenzar de nuevo (primeros 0.35s), volver a iluminar suavemente
-        if (video.currentTime < 0.35 && video.classList.contains("fade-out")) {
-          setTimeout(() => {
-            video.classList.remove("fade-out");
-          }, 80);
-        }
-      });
 
-      video.addEventListener("seeked", () => {
-        if (video.currentTime < 0.4) {
-          setTimeout(() => {
-            video.classList.remove("fade-out");
-          }, 80);
-        }
-      });
+        requestAnimationFrame(monitorFades);
+      }
+
+      requestAnimationFrame(monitorFades);
     }
 
     function toggleAudio() {
+      if (!video) return;
+      video.muted = !video.muted;
+      if (video.muted) {
+        soundLabel.textContent = "Activar sonido";
+        soundBtn.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span>Activar sonido</span>
+        `;
+      } else {
+        video.volume = targetMaxVolume;
+        soundLabel.textContent = "Silenciar";
+        soundBtn.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span>Silenciar</span>
+        `;
+      }
+    }
       if (!video) return;
       video.muted = !video.muted;
       if (video.muted) {
