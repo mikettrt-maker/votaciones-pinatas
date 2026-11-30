@@ -226,6 +226,82 @@ body::before {
   color: var(--primary);
 }
 
+/* ===== SECCIÓN DEL VIDEO DE INVITACIÓN EN BUCLE ===== */
+.video-section {
+  max-width: 640px;
+  margin: 0 auto 38px;
+  text-align: center;
+}
+
+.video-section-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #f1f5f9;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  margin-bottom: 12px;
+}
+
+.video-section-header svg {
+  color: #f59e0b;
+}
+
+.video-wrapper {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: #000000;
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-wrapper video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.video-sound-btn {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  z-index: 2;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.video-sound-btn:hover {
+  background: rgba(15, 23, 42, 0.95);
+  transform: scale(1.04);
+}
+
+.video-sound-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
 /* ===== GRID DE PIÑATAS ===== */
 .pinatas-grid {
   display: grid;

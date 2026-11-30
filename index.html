@@ -30,7 +30,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <!-- Estilos principales (con versionado anti-cache) -->
-  <link rel="stylesheet" href="styles.css?v=3.2">
+  <link rel="stylesheet" href="styles.css?v=3.3">
 
   <!-- Librería ligera de confeti festivo -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
@@ -101,6 +101,30 @@
 
     <!-- Grid con las 4 tarjetas de Piñatas -->
     <main>
+      <!-- Sección Video de Invitación en Bucle -->
+      <section class="video-section">
+        <div class="video-section-header">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span>Invitación Oficial del Concurso</span>
+        </div>
+        <div class="video-wrapper">
+          <video id="invitationVideo" autoplay loop muted playsinline preload="auto">
+            <source src="img/invitacion.mp4" type="video/mp4">
+            Tu navegador no soporta reproducción de video HTML5.
+          </video>
+          <button class="video-sound-btn" id="soundToggleBtn" onclick="toggleVideoSound()" aria-label="Activar o desactivar sonido">
+            <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <span id="soundText">Activar sonido</span>
+          </button>
+        </div>
+      </section>
+
       <section class="pinatas-grid" id="pinatasGrid">
         <!-- Generado dinámicamente desde app.js -->
       </section>
@@ -152,6 +176,6 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Lógica de la aplicación (con versionado anti-cache) -->
-  <script src="app.js?v=3.2"></script>
+  <script src="app.js?v=3.3"></script>
 </body>
 </html>
