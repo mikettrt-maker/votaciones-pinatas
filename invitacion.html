@@ -121,6 +121,12 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      opacity: 1;
+      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .video-frame video.fade-out {
+      opacity: 0;
     }
 
     /* Botón flotante de audio */
@@ -191,7 +197,7 @@
   </div>
 
   <script>
-    // Reproducción automática en bucle
+    // Reproducción en bucle con fundido suave (Fade out -> Fade in)
     const video = document.getElementById("videoPlayer");
     const soundBtn = document.getElementById("soundBtn");
     const soundLabel = document.getElementById("soundLabel");
@@ -199,7 +205,35 @@
     if (video) {
       video.muted = true;
       video.play().catch(() => {
-        console.log("Esperando toque de usuario para iniciar audio.");
+        console.log("Esperando interacción de usuario para autoplay.");
+      });
+
+      // Transición cinematográfica sutil para el bucle
+      const FADE_DURATION = 0.55; // segundos antes del final
+
+      video.addEventListener("timeupdate", () => {
+        if (!video.duration) return;
+        const timeLeft = video.duration - video.currentTime;
+
+        // Si faltan menos de 0.55s para terminar, desvanecer a negro suavemente
+        if (timeLeft <= FADE_DURATION && !video.classList.contains("fade-out")) {
+          video.classList.add("fade-out");
+        }
+        
+        // Al comenzar de nuevo (primeros 0.35s), volver a iluminar suavemente
+        if (video.currentTime < 0.35 && video.classList.contains("fade-out")) {
+          setTimeout(() => {
+            video.classList.remove("fade-out");
+          }, 80);
+        }
+      });
+
+      video.addEventListener("seeked", () => {
+        if (video.currentTime < 0.4) {
+          setTimeout(() => {
+            video.classList.remove("fade-out");
+          }, 80);
+        }
       });
     }
 
