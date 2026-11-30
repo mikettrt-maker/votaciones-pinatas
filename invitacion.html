@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invitación Oficial | Gran Concurso de Piñatas Navideñas</title>
+  <meta name="description" content="Mira la video-invitación oficial de la Primaria Emilio Durkheim para el concurso de piñatas navideñas.">
+
+  <!-- Metadatos para compartir en WhatsApp y Redes Sociales -->
+  <meta property="og:type" content="video.other">
+  <meta property="og:site_name" content="Primaria Emilio Durkheim">
+  <meta property="og:title" content="Invitación Oficial: Gran Concurso de Piñatas Navideñas">
+  <meta property="og:description" content="¡Te invitamos al concurso escolar de piñatas 'Una navidad con Ralph el demoledor'! Toca aquí para ver el video y votar.">
+  <meta property="og:url" content="https://mikettrt-maker.github.io/votaciones-pinatas/invitacion.html">
+  <meta property="og:image" content="https://mikettrt-maker.github.io/votaciones-pinatas/img/portada-whatsapp.jpg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+
+  <!-- Fuente tipográfica moderna -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: #0f172a url('img/fondo-navidad.webp') no-repeat center center fixed;
+      background-size: cover;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Capa oscura sutil */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 30%, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.75) 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Nieve cayendo */
+    #snowCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .invite-card {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 22px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    .badge-school {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fef08a;
+      border: 1px solid rgba(254, 240, 138, 0.3);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 2.2vw, 1.2rem);
+      color: #fef08a;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    /* Contenedor del video */
+    .video-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #000000;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      aspect-ratio: 16 / 9;
+      margin-bottom: 22px;
+    }
+
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Botón flotante de audio */
+    .sound-btn {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      z-index: 3;
+    }
+
+    .sound-btn:hover {
+      background: rgba(15, 23, 42, 1);
+      transform: scale(1.05);
+    }
+
+    /* Botón principal para ir a votar */
+    .btn-go-vote {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 420px;
+      padding: 16px 24px;
+      background: linear-gradient(135deg, #b91c1c, #991b1b);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: 800;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(185, 28, 28, 0.45);
+      transition: all 0.25s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-go-vote:hover {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(185, 28, 28, 0.55);
+    }
+
+    .btn-go-vote:active {
+      transform: scale(0.98);
+    }
+
+    .footer-text {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 600px) {
+      .invite-card {
+        padding: 20px 14px;
+        border-radius: 18px;
+      }
+      .btn-go-vote {
+        font-size: 1.05rem;
+        padding: 14px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Lienzo para copos de nieve -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <div class="invite-card">
+    <div class="badge-school">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+      </svg>
+      <span>Primaria Emilio Durkheim</span>
+    </div>
+
+    <h1>Gran Concurso de Piñatas Navideñas</h1>
+    <div class="subtitle">"Una navidad con Ralph el demoledor"</div>
+
+    <!-- Reproductor de video en bucle -->
+    <div class="video-frame">
+      <video id="videoPlayer" autoplay loop muted playsinline preload="auto">
+        <source src="img/invitacion.mp4" type="video/mp4">
+        Tu navegador no soporta video HTML5.
+      </video>
+
+      <button class="sound-btn" id="soundBtn" onclick="toggleAudio()" aria-label="Activar o desactivar sonido">
+        <svg id="soundIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span id="soundLabel">Activar sonido</span>
+      </button>
+    </div>
+
+    <!-- Enlace directo para votar -->
+    <a href="./" class="btn-go-vote">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      Entrar a Votar por las Piñatas
+    </a>
+
+    <p class="footer-text">
+      Cierre de votaciones: 17 de Diciembre (9:30 AM)
+    </p>
+  </div>
+
+  <script>
+    // Reproducción automática en bucle
+    const video = document.getElementById("videoPlayer");
+    const soundBtn = document.getElementById("soundBtn");
+    const soundLabel = document.getElementById("soundLabel");
+
+    if (video) {
+      video.muted = true;
+      video.play().catch(() => {
+        console.log("Esperando interacción para autoplay.");
+      });
+    }
+
+    function toggleAudio() {
+      if (!video) return;
+      video.muted = !video.muted;
+      if (video.muted) {
+        soundLabel.textContent = "Activar sonido";
+        soundBtn.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span>Activar sonido</span>
+        `;
+      } else {
+        soundLabel.textContent = "Silenciar";
+        soundBtn.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span>Silenciar</span>
+        `;
+      }
+    }
+
+    // Efecto de nieve cayendo
+    const canvas = document.getElementById("snowCanvas");
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const count = window.innerWidth < 768 ? 25 : 55;
+      const flakes = [];
+
+      for (let i = 0; i < count; i++) {
+        flakes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius: Math.random() * 2.5 + 1.2,
+          speed: Math.random() * 0.9 + 0.4,
+          wind: Math.random() * 0.4 - 0.2,
+          opacity: Math.random() * 0.5 + 0.4,
+          step: Math.random() * 100
+        });
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < count; i++) {
+          const f = flakes[i];
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2, false);
+          ctx.fillStyle = "rgba(255, 255, 255, " + f.opacity + ")";
+          ctx.fill();
+
+          f.step += 0.01;
+          f.y += f.speed;
+          f.x += Math.sin(f.step) * 0.6 + f.wind;
+
+          if (f.y > height + 5) { f.y = -10; f.x = Math.random() * width; }
+          if (f.x > width + 10) { f.x = -5; } else if (f.x < -10) { f.x = width + 5; }
+        }
+        requestAnimationFrame(render);
+      }
+      render();
+    }
+  </script>
+</body>
+</html>

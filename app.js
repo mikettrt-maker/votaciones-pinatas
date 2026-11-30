@@ -100,22 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
   applyVotingLockUI();
   setupEventListeners();
   initSnowfall();
-  initVideoAutoplay();
 });
-
-function initVideoAutoplay() {
-  const video = document.getElementById("invitationVideo");
-  if (video) {
-    video.muted = true;
-    const playPromise = video.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(() => {
-        // En caso de que el navegador espere interacción
-        console.log("Autoplay esperando toque de usuario.");
-      });
-    }
-  }
-}
 
 // ====================================================================
 // TEMPORIZADOR DE CUENTA REGRESIVA (Cierre: 17 Dic 9:30 AM)
@@ -564,38 +549,6 @@ function showToast(message, type = "success") {
     toast.style.transition = "all 0.3s ease";
     setTimeout(() => toast.remove(), 300);
   }, 3500);
-}
-
-// ====================================================================
-// CONTROL DE SONIDO DEL VIDEO DE INVITACIÓN
-// ====================================================================
-
-function toggleVideoSound() {
-  const video = document.getElementById("invitationVideo");
-  const btn = document.getElementById("soundToggleBtn");
-  if (!video || !btn) return;
-
-  video.muted = !video.muted;
-
-  if (video.muted) {
-    btn.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px;">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-        <line x1="23" y1="9" x2="17" y2="15"></line>
-        <line x1="17" y1="9" x2="23" y2="15"></line>
-      </svg>
-      <span>Activar sonido</span>
-    `;
-  } else {
-    btn.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px;">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-      </svg>
-      <span>Silenciar</span>
-    `;
-  }
 }
 
 // ====================================================================
