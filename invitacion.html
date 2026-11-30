@@ -129,15 +129,85 @@
       opacity: 0;
     }
 
+    /* Overlay flotante para activar sonido */
+    .sound-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      cursor: pointer;
+      opacity: 1;
+      transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .sound-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sound-prompt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(254, 240, 138, 0.35);
+      padding: 18px 32px;
+      border-radius: 999px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 60px rgba(254, 240, 138, 0.08);
+      animation: pulse-glow 2.5s ease-in-out infinite;
+    }
+
+    .sound-prompt svg {
+      flex-shrink: 0;
+      color: #fef08a;
+    }
+
+    .sound-prompt span {
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(254, 240, 138, 0.06); }
+      50% { box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 60px rgba(254, 240, 138, 0.18); }
+    }
+
     @media (max-width: 600px) {
       .invite-card {
         padding: 18px 14px;
         border-radius: 18px;
       }
+      .sound-prompt {
+        padding: 14px 24px;
+        gap: 10px;
+      }
+      .sound-prompt span {
+        font-size: 0.9rem;
+      }
     }
   </style>
 </head>
 <body>
+
+  <!-- Overlay elegante para activar sonido (solo aparece si el navegador bloquea audio) -->
+  <div id="soundOverlay" class="sound-overlay" style="display: none;">
+    <div class="sound-prompt">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <span>Toca aquí para activar la música</span>
+    </div>
+  </div>
 
   <!-- Lienzo para copos de nieve -->
   <canvas id="snowCanvas" aria-hidden="true"></canvas>
@@ -166,10 +236,21 @@
     // BUCLE AUTOMÁTICO CON SONIDO Y FUNDIDO SUAVE
     // ====================================================================
     const video = document.getElementById("videoPlayer");
+    const overlay = document.getElementById("soundOverlay");
 
     const FADE_OUT_TIME = 1.8; // 1.8 segundos de bajada suave de volumen
     const FADE_IN_TIME = 1.2;  // 1.2 segundos de subida suave de volumen
     const targetMaxVolume = 1.0;
+
+    // Función para activar sonido y ocultar overlay
+    function enableSound() {
+      video.muted = false;
+      video.volume = targetMaxVolume;
+      if (overlay) {
+        overlay.classList.add("hidden");
+        setTimeout(() => { overlay.style.display = "none"; }, 700);
+      }
+    }
 
     if (video) {
       video.volume = targetMaxVolume;
@@ -179,19 +260,24 @@
       const playPromise = video.play();
 
       if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          // Si la política de seguridad del navegador bloquea el audio al cargar,
-          // reproduce el video silenciado y activa el sonido al primer toque/clic
+        playPromise.then(() => {
+          // Audio reproduciéndose con sonido exitosamente, no se necesita overlay
+        }).catch(() => {
+          // Navegador bloqueó el audio: reproducir silenciado y mostrar overlay
           video.muted = true;
           video.play().then(() => {
-            const unmuteOnInteraction = () => {
-              video.muted = false;
-              video.volume = targetMaxVolume;
-              document.removeEventListener("click", unmuteOnInteraction);
-              document.removeEventListener("touchstart", unmuteOnInteraction);
-            };
-            document.addEventListener("click", unmuteOnInteraction, { once: true });
-            document.addEventListener("touchstart", unmuteOnInteraction, { once: true });
+            if (overlay) {
+              overlay.style.display = "flex";
+
+              // Activar sonido al tocar/hacer clic en cualquier parte
+              const activateSound = () => {
+                enableSound();
+                document.removeEventListener("click", activateSound);
+                document.removeEventListener("touchstart", activateSound);
+              };
+              document.addEventListener("click", activateSound, { once: true });
+              document.addEventListener("touchstart", activateSound, { once: true });
+            }
           });
         });
       }
@@ -236,30 +322,6 @@
       }
 
       requestAnimationFrame(monitorFades);
-    }
-      if (!video) return;
-      video.muted = !video.muted;
-      if (video.muted) {
-        soundLabel.textContent = "Activar sonido";
-        soundBtn.innerHTML = `
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-          <span>Activar sonido</span>
-        `;
-      } else {
-        soundLabel.textContent = "Silenciar";
-        soundBtn.innerHTML = `
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <span>Silenciar</span>
-        `;
-      }
     }
 
     // Efecto de nieve cayendo
