@@ -129,32 +129,6 @@
       opacity: 0;
     }
 
-    /* Botón flotante de audio */
-    .sound-btn {
-      position: absolute;
-      bottom: 12px;
-      right: 12px;
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(8px);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s ease;
-      z-index: 3;
-    }
-
-    .sound-btn:hover {
-      background: rgba(15, 23, 42, 1);
-      transform: scale(1.05);
-    }
-
     @media (max-width: 600px) {
       .invite-card {
         padding: 18px 14px;
@@ -180,42 +154,45 @@
 
     <!-- Reproductor exclusivo del video en bucle -->
     <div class="video-frame">
-      <video id="videoPlayer" autoplay loop muted playsinline preload="auto">
+      <video id="videoPlayer" autoplay loop playsinline preload="auto">
         <source src="img/invitacion.mp4" type="video/mp4">
         Tu navegador no soporta video HTML5.
       </video>
-
-      <button class="sound-btn" id="soundBtn" onclick="toggleAudio()" aria-label="Activar o desactivar sonido">
-        <svg id="soundIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <line x1="23" y1="9" x2="17" y2="15"></line>
-          <line x1="17" y1="9" x2="23" y2="15"></line>
-        </svg>
-        <span id="soundLabel">Activar sonido</span>
-      </button>
     </div>
   </div>
 
   <script>
     // ====================================================================
-    // BUCLE CON FUNDIDO DE AUDIO Y VIDEO (Fade In & Fade Out continuo)
+    // BUCLE AUTOMÁTICO CON SONIDO Y FUNDIDO SUAVE
     // ====================================================================
     const video = document.getElementById("videoPlayer");
-    const soundBtn = document.getElementById("soundBtn");
-    const soundLabel = document.getElementById("soundLabel");
 
-    const FADE_OUT_TIME = 1.8; // 1.8 segundos de bajada suave de música
-    const FADE_IN_TIME = 1.2;  // 1.2 segundos de subida suave de música
+    const FADE_OUT_TIME = 1.8; // 1.8 segundos de bajada suave de volumen
+    const FADE_IN_TIME = 1.2;  // 1.2 segundos de subida suave de volumen
     const targetMaxVolume = 1.0;
 
     if (video) {
-      video.muted = true;
       video.volume = targetMaxVolume;
 
+      // Intentar reproducción directa con sonido
+      video.muted = false;
       const playPromise = video.play();
+
       if (playPromise !== undefined) {
         playPromise.catch(() => {
-          console.log("Autoplay esperando interacción de usuario.");
+          // Si la política de seguridad del navegador bloquea el audio al cargar,
+          // reproduce el video silenciado y activa el sonido al primer toque/clic
+          video.muted = true;
+          video.play().then(() => {
+            const unmuteOnInteraction = () => {
+              video.muted = false;
+              video.volume = targetMaxVolume;
+              document.removeEventListener("click", unmuteOnInteraction);
+              document.removeEventListener("touchstart", unmuteOnInteraction);
+            };
+            document.addEventListener("click", unmuteOnInteraction, { once: true });
+            document.addEventListener("touchstart", unmuteOnInteraction, { once: true });
+          });
         });
       }
 
@@ -226,12 +203,10 @@
 
           // 1. FUNDIDO DE SALIDA (Fade Out de Audio y Video al final)
           if (timeLeft <= FADE_OUT_TIME) {
-            // Desvanecimiento suave del volumen de audio
             if (!video.muted) {
               const audioRatio = Math.max(0, timeLeft / FADE_OUT_TIME);
               video.volume = audioRatio * targetMaxVolume;
             }
-            // Desvanecimiento visual en los últimos 0.7 segundos
             if (timeLeft <= 0.7 && !video.classList.contains("fade-out")) {
               video.classList.add("fade-out");
             }
@@ -261,33 +236,6 @@
       }
 
       requestAnimationFrame(monitorFades);
-    }
-
-    function toggleAudio() {
-      if (!video) return;
-      video.muted = !video.muted;
-      if (video.muted) {
-        soundLabel.textContent = "Activar sonido";
-        soundBtn.innerHTML = `
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-          <span>Activar sonido</span>
-        `;
-      } else {
-        video.volume = targetMaxVolume;
-        soundLabel.textContent = "Silenciar";
-        soundBtn.innerHTML = `
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <span>Silenciar</span>
-        `;
-      }
     }
       if (!video) return;
       video.muted = !video.muted;
