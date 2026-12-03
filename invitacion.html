@@ -230,8 +230,8 @@
 
     <!-- Reproductor exclusivo del video en bucle -->
     <div class="video-frame">
-      <video id="videoPlayer" autoplay loop playsinline preload="auto" poster="img/portada-invitacion.jpg">
-        <source src="img/invitacion.mp4" type="video/mp4">
+      <video id="videoPlayer" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="img/portada-invitacion.jpg">
+        <source src="img/invitacion.mp4?v=2" type="video/mp4">
         Tu navegador no soporta video HTML5.
       </video>
     </div>
@@ -247,50 +247,85 @@
     const FADE_OUT_TIME = 1.8; // 1.8 segundos de bajada suave de volumen
     const FADE_IN_TIME = 1.2;  // 1.2 segundos de subida suave de volumen
     const targetMaxVolume = 1.0;
+    let soundActivated = false;
 
-    // Función para activar sonido y ocultar overlay
+    // Función para activar sonido, asegurar reproducción y ocultar overlay
     function enableSound() {
+      if (soundActivated) return;
+      soundActivated = true;
       video.muted = false;
       video.volume = targetMaxVolume;
+      const p = video.play();
+      if (p !== undefined) {
+        p.then(() => {
+          document.removeEventListener("click", enableSound);
+        }).catch(() => {
+          // Si el navegador aún bloquea en este intento, permitir otro toque
+          soundActivated = false;
+          video.muted = true;
+          video.play().catch(() => {});
+          if (overlay) {
+            overlay.classList.remove("hidden");
+            overlay.style.display = "flex";
+          }
+        });
+      } else {
+        document.removeEventListener("click", enableSound);
+      }
       if (overlay) {
         overlay.classList.add("hidden");
-        setTimeout(() => { overlay.style.display = "none"; }, 700);
+        setTimeout(() => {
+          if (soundActivated) overlay.style.display = "none";
+        }, 700);
       }
+    }
+
+    // Mostrar overlay y escuchar clic/tap válido (solo 'click' garantiza activación de audio en móviles)
+    function showOverlayPrompt() {
+      if (!overlay || soundActivated) return;
+      overlay.classList.remove("hidden");
+      overlay.style.display = "flex";
+      document.removeEventListener("click", enableSound);
+      document.addEventListener("click", enableSound);
     }
 
     if (video) {
       video.volume = targetMaxVolume;
 
-      // Intentar reproducción directa con sonido
+      // Asegurar que arranque en silencio cuando cargue si estaba pausado
+      video.addEventListener("canplay", () => {
+        if (video.paused && !soundActivated) {
+          video.muted = true;
+          video.play().catch(() => {});
+        }
+      });
+
+      // Intentar reproducción directa con sonido primero (funciona si el navegador lo permite)
       video.muted = false;
       const playPromise = video.play();
 
       if (playPromise !== undefined) {
         playPromise.then(() => {
-          // Audio reproduciéndose con sonido exitosamente, no se necesita overlay
+          // Si realmente está reproduciendo con sonido, no se muestra overlay
+          if (video.muted) {
+            showOverlayPrompt();
+          } else {
+            soundActivated = true;
+          }
         }).catch(() => {
-          // Navegador bloqueó el audio: reproducir silenciado y mostrar overlay
+          // Bloqueado por política del navegador (normal en celulares y WhatsApp):
+          // reproducir silenciado y mostrar SIEMPRE el aviso flotante para activar música/video
           video.muted = true;
-          video.play().then(() => {
-            if (overlay) {
-              overlay.style.display = "flex";
-
-              // Activar sonido al tocar/hacer clic en cualquier parte
-              const activateSound = () => {
-                enableSound();
-                document.removeEventListener("click", activateSound);
-                document.removeEventListener("touchstart", activateSound);
-              };
-              document.addEventListener("click", activateSound, { once: true });
-              document.addEventListener("touchstart", activateSound, { once: true });
-            }
-          });
+          video.play().catch(() => {});
+          showOverlayPrompt();
         });
+      } else {
+        showOverlayPrompt();
       }
 
       // Animación continua de fundido de sonido y video a 60 FPS
       function monitorFades() {
-        if (video.duration) {
+        if (video.duration && isFinite(video.duration)) {
           const timeLeft = video.duration - video.currentTime;
 
           // 1. FUNDIDO DE SALIDA (Fade Out de Audio y Video al final)
