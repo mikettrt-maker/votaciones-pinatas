@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Invitación al Festival Navideño | Primaria Emilio Durkheim</title>
   <meta name="description" content="Invitación oficial al Festival Navideño - Primaria Emilio Durkheim.">
 
@@ -186,17 +186,91 @@
       50% { box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 60px rgba(254, 240, 138, 0.18); }
     }
 
-    @media (max-width: 600px) {
-      .invite-card {
-        padding: 18px 14px;
-        border-radius: 18px;
+    /* Modo pantalla completa horizontal automática en celulares (sin scroll) */
+    @media (hover: none) and (pointer: coarse), (max-width: 950px) {
+      html, body {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background-color: #050a14;
+        touch-action: manipulation;
       }
+
+      .invite-card {
+        max-width: none;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        margin: 0;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+
+      .badge-school,
+      .invite-card h1 {
+        display: none;
+      }
+
+      .video-frame {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+        aspect-ratio: auto;
+        background: transparent;
+        z-index: 10;
+      }
+
+      .video-frame video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
       .sound-prompt {
         padding: 14px 24px;
         gap: 10px;
       }
+
       .sound-prompt span {
-        font-size: 0.9rem;
+        font-size: 0.92rem;
+      }
+    }
+
+    /* Si el celular está vertical: girar 90° para llenar la pantalla en horizontal */
+    @media (hover: none) and (pointer: coarse) and (orientation: portrait), (max-width: 900px) and (orientation: portrait) {
+      .video-frame {
+        width: 100vh;
+        width: 100dvh;
+        height: 100vw;
+        transform: translate(-50%, -50%) rotate(90deg);
+      }
+
+      .sound-prompt {
+        transform: rotate(90deg);
+      }
+    }
+
+    /* Si el celular ya se giró a horizontal: pantalla completa directa sin rotación */
+    @media (hover: none) and (pointer: coarse) and (orientation: landscape), (max-width: 950px) and (orientation: landscape) {
+      .video-frame {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        transform: translate(-50%, -50%);
+      }
+
+      .sound-prompt {
+        transform: none;
       }
     }
   </style>
