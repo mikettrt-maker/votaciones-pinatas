@@ -273,6 +273,15 @@
         transform: none;
       }
     }
+
+    /* Fondo limpio cuando entra en pantalla completa nativa */
+    html:fullscreen,
+    html:-webkit-full-screen {
+      width: 100%;
+      height: 100%;
+      background-color: #050a14;
+      overflow: hidden;
+    }
   </style>
 </head>
 <body>
@@ -323,10 +332,27 @@
     const targetMaxVolume = 1.0;
     let soundActivated = false;
 
+    // Ocultar barra de direcciones en celulares compatibles al recibir el toque
+    function enterMobileFullscreen() {
+      const isMobile = window.matchMedia("(hover: none) and (pointer: coarse), (max-width: 950px)").matches;
+      if (!isMobile) return;
+      const docEl = document.documentElement;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      try {
+        if (docEl.requestFullscreen) {
+          const fsPromise = docEl.requestFullscreen({ navigationUI: "hide" });
+          if (fsPromise && fsPromise.catch) fsPromise.catch(() => {});
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+      } catch (_) {}
+    }
+
     // Función para activar sonido, asegurar reproducción y ocultar overlay
     function enableSound() {
       if (soundActivated) return;
       soundActivated = true;
+      enterMobileFullscreen();
       video.muted = false;
       video.volume = targetMaxVolume;
       const p = video.play();
