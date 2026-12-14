@@ -10,28 +10,31 @@ const PINATAS_DATA = [
     title: "Piñata de Preescolar",
     author: "Nivel Preescolar",
     description: "Creatividad, alegría y entusiasmo de los más pequeños en esta hermosa piñata navideña inspirada en Ralph el demoledor.",
-    image: "img/pinata1.png"
+    image: "img/pinata1.jpg"
   },
   {
     id: 2,
     title: "Piñata de Primaria",
     author: "Nivel Primaria",
     description: "Gran trabajo en equipo, colorido y espíritu navideño plasmado por los alumnos de primaria.",
-    image: "img/pinata2.svg"
+    image: "img/pinata2.jpg"
   },
   {
     id: 3,
     title: "Piñata de Secundaria",
     author: "Nivel Secundaria",
     description: "Diseño detallado, destreza artística e ingenio festivo representativo del nivel secundaria.",
-    image: "img/pinata3.svg"
+    image: "img/pinata3.jpg"
   },
   {
     id: 4,
     title: "Piñata de Preparatoria",
     author: "Nivel Preparatoria",
     description: "Elegancia, gran técnica y dedicación demostrada por los estudiantes de preparatoria.",
-    image: "img/pinata4.svg"
+    image: "img/pinata4.svg",
+    // Este nivel no entregó piñata: se bloquea el voto y se muestra una leyenda
+    disabled: true,
+    notice: "No presentó piñata"
   }
 ];
 
@@ -168,9 +171,36 @@ function renderPinatasGrid() {
   grid.innerHTML = "";
 
   PINATAS_DATA.forEach((pinata) => {
+    const isDisabled = !!pinata.disabled;
+
     const card = document.createElement("div");
-    card.className = "pinata-card";
+    card.className = isDisabled ? "pinata-card unavailable" : "pinata-card";
     card.id = `card-${pinata.id}`;
+
+    // Leyenda informativa para los niveles que no entregaron piñata
+    const noticeBadge = isDisabled ? `
+        <div class="notice-badge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+          </svg>
+          <span>${pinata.notice}</span>
+        </div>` : "";
+
+    // Botón de voto: deshabilitado cuando el nivel no participa
+    const voteButton = isDisabled ? `
+        <button class="btn-vote" id="btnVote-${pinata.id}" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span class="btn-text">Votación no disponible</span>
+        </button>` : `
+        <button class="btn-vote" id="btnVote-${pinata.id}" onclick="castVote(${pinata.id})">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span class="btn-text">Votar por esta piñata</span>
+        </button>`;
 
     card.innerHTML = `
       <div class="leader-badge" id="badge-${pinata.id}" style="display: none;">
@@ -201,6 +231,7 @@ function renderPinatasGrid() {
       </div>
 
       <div class="card-body">
+        ${noticeBadge}
         <div class="card-number">Nivel 0${pinata.id}</div>
         <h2 class="card-title">${pinata.title}</h2>
         <div class="card-author">${pinata.author}</div>
@@ -216,12 +247,7 @@ function renderPinatasGrid() {
           </div>
         </div>
 
-        <button class="btn-vote" id="btnVote-${pinata.id}" onclick="castVote(${pinata.id})">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span class="btn-text">Votar por esta piñata</span>
-        </button>
+        ${voteButton}
       </div>
     `;
 
@@ -236,6 +262,7 @@ function renderPinatasGrid() {
 function applyVotingLockUI() {
   if (isVotingClosed) {
     PINATAS_DATA.forEach(p => {
+      if (p.disabled) return; // Los niveles sin piñata conservan su leyenda
       const btn = document.getElementById(`btnVote-${p.id}`);
       if (btn) {
         btn.disabled = true;
@@ -251,6 +278,7 @@ function applyVotingLockUI() {
   if (!votedPinataId) return;
 
   PINATAS_DATA.forEach(p => {
+    if (p.disabled) return; // Los niveles sin piñata conservan su leyenda
     const btn = document.getElementById(`btnVote-${p.id}`);
     const card = document.getElementById(`card-${p.id}`);
     const myBadge = document.getElementById(`myVoteBadge-${p.id}`);
@@ -332,6 +360,13 @@ function subscribeToRealtime() {
 // ====================================================================
 
 async function castVote(pinataId) {
+  // Bloquear votos en niveles que no entregaron piñata
+  const targetPinata = PINATAS_DATA.find(p => p.id === pinataId);
+  if (targetPinata && targetPinata.disabled) {
+    showToast("Este nivel no presentó piñata, por lo que no recibe votos.", "info");
+    return;
+  }
+
   // Comprobar si el periodo de votación concluyó
   if (isVotingClosed || new Date() >= CONFIG.CLOSING_DATE) {
     showToast("El periodo de votación ha concluido oficialmente.", "info");
