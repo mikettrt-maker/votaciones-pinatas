@@ -380,7 +380,9 @@ body::before {
   position: relative;
   width: 100%;
   /* Recuadro vertical para mostrar las piñatas completas (fotos 800 x 1480) */
-  padding-top: 140%;
+  aspect-ratio: 100 / 140;
+  /* Tope de altura: evita recuadros gigantes cuando la tarjeta ocupa 1 sola columna ancha */
+  max-height: 560px;
   background: linear-gradient(160deg, #f8fafc 0%, #eef2f7 100%);
   overflow: hidden;
   cursor: pointer;
@@ -830,7 +832,7 @@ body::before {
     margin: 18px auto 12px;
   }
   .pinatas-grid {
-    grid-template-columns: 1fr;
+    /* Se deja al auto-fit decidir: 1 columna en celulares, 2 en tabletas */
     gap: 18px;
     margin-bottom: 28px;
   }
