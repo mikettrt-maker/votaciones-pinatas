@@ -10,7 +10,7 @@ const PINATAS_DATA = [
     title: "Piñata de Preescolar",
     author: "Nivel Preescolar",
     description: "Creatividad, alegría y entusiasmo de los más pequeños en esta hermosa piñata navideña inspirada en Ralph el demoledor.",
-    image: "img/pinata1.svg"
+    image: "img/pinata1.png"
   },
   {
     id: 2,
