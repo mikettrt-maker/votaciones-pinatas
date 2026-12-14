@@ -30,7 +30,6 @@ const PINATAS_DATA = [
     id: 4,
     title: "Piñata de Preparatoria",
     author: "Nivel Preparatoria",
-    description: "Elegancia, gran técnica y dedicación demostrada por los estudiantes de preparatoria.",
     image: "img/pinata4.svg",
     // Este nivel no entregó piñata: se bloquea el voto y se muestra una leyenda
     disabled: true,
@@ -235,7 +234,7 @@ function renderPinatasGrid() {
         <div class="card-number">Nivel 0${pinata.id}</div>
         <h2 class="card-title">${pinata.title}</h2>
         <div class="card-author">${pinata.author}</div>
-        <p class="card-description">${pinata.description}</p>
+        ${pinata.description ? `<p class="card-description">${pinata.description}</p>` : ""}
 
         <div class="vote-progress-wrapper">
           <div class="vote-stats">
@@ -545,7 +544,7 @@ function openModal(pinataId) {
 
   modalImg.src = pinata.image;
   modalTitle.textContent = pinata.title;
-  modalDesc.textContent = pinata.description;
+  modalDesc.textContent = pinata.description || "";
 
   modal.classList.add("active");
 }
