@@ -76,19 +76,74 @@ let votes = {
   4: 0
 };
 
-// Identificador único de dispositivo (Voter Token)
-let deviceVoterToken = getOrCreateDeviceToken();
+// ====================================================================
+// IDENTIDAD ESTABLE DEL DISPOSITIVO (HUELLA DEL NAVEGADOR)
+// ====================================================================
+// El token NO se guarda en localStorage ni en cookies: se calcula a partir
+// de datos del navegador que no están almacenados y por lo tanto no se
+// pueden borrar. Así, aunque el usuario limpie la caché o los datos del
+// sitio, el servidor seguirá reconociendo que ese dispositivo ya votó.
 
-function getOrCreateDeviceToken() {
-  let token = localStorage.getItem("pinata_device_token");
-  if (!token) {
-    token = "dev_" + ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
-      (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
-    );
-    localStorage.setItem("pinata_device_token", token);
+function hash64(text) {
+  // Hash FNV-1a con dos semillas distintas -> 64 bits (menos colisiones)
+  function fnv(str, seed) {
+    let h = seed >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h.toString(16).padStart(8, "0");
   }
-  return token;
+  return fnv(text, 0x811c9dc5) + fnv(text, 0x01000193);
 }
+
+function getDeviceFingerprint() {
+  try {
+    const scr = window.screen || {};
+    // Lados ordenados: girar el celular no debe cambiar la huella
+    const largo = Math.max(scr.width || 0, scr.height || 0);
+    const corto = Math.min(scr.width || 0, scr.height || 0);
+
+    const partes = [
+      navigator.userAgent || "",
+      navigator.language || "",
+      (navigator.languages || []).join(","),
+      navigator.platform || "",
+      largo + "x" + corto + "x" + (scr.colorDepth || 0),
+      (scr.availWidth || 0) + "x" + (scr.availHeight || 0),
+      (Intl.DateTimeFormat().resolvedOptions().timeZone) || "",
+      navigator.hardwareConcurrency || 0,
+      navigator.deviceMemory || 0,
+      navigator.maxTouchPoints || 0
+    ];
+
+    // Tarjeta gráfica: muy estable y distinta entre equipos
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+    if (gl) {
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
+      if (ext) {
+        partes.push(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "");
+        partes.push(gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) || "");
+      }
+    }
+
+    return "fp_" + hash64(partes.join("||"));
+  } catch (e) {
+    // Respaldo: si la huella no se puede calcular, usa un token guardado
+    let token = localStorage.getItem("pinata_device_token");
+    if (!token) {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      token = "dev_" + Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem("pinata_device_token", token);
+    }
+    return token;
+  }
+}
+
+// Identificador único de dispositivo (Voter Token)
+let deviceVoterToken = getDeviceFingerprint();
 
 // ====================================================================
 // INICIALIZACIÓN
